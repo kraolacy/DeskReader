@@ -296,6 +296,15 @@ def test_single_instance_mutex(monkeypatch):
     assert main_mod.acquire_single_instance() is False
 
 
+def test_activate_existing_finds_window(env):
+    # 二次启动应唤起现有窗口而不是弹"已在运行"死胡同
+    import main as main_mod
+    win, p = _make_window(env)
+    win.show_bookshelf()
+    QTest.qWait(50)
+    assert main_mod._activate_existing() is True
+
+
 # ---- 2026-11-30 用户实测穿补充的回归 ----
 # （按钮漏接 emit；子控件白底样式残留 -> 透明态白面板。程序化 flags 断言抓不住，
 #   必须断言用户看得见的东西：渲染像素透明占比 + 按钮真实点击）
