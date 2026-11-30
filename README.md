@@ -89,6 +89,17 @@ python scripts/import_books.py <小说目录>
   flags+show 后一拍 `singleShot(0)` 原生 `SetWindowPos` pin 回锚点。
 - 未布局的 `QTextLayout.lineAt()` 会段错误，须先 `documentLayout().documentSize()`。
 
+## 打包 exe
+
+```
+pip install pyinstaller
+python scripts/make_icon.py          # 生成 icon.ico（7 尺寸 PNG-in-ICO）
+pyinstaller --onefile --windowed --name DeskReader --icon icon.ico main.py
+```
+
+产物为 `dist/DeskReader.exe`（免安装，双击即用；首次启动数据写入
+`%LOCALAPPDATA%\DeskReader`）。
+
 ## 许可
 
 [MIT](LICENSE)

@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 _probe_data/
 _probe_*.py
+build/
+dist/
+*.spec
