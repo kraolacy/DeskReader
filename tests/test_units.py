@@ -2,7 +2,8 @@
 import json
 import os
 
-from book import (Library, book_title_author, decode_bytes, split_chapters)
+from book import Library, book_title_author
+from formats import decode_bytes, split_chapters
 from config import DEFAULTS, load_config, save_config
 from wallpaper import clamp_rect_on_monitors, rect_intersects
 

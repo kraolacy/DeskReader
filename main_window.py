@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from background import AutoColor, DARK_TEXT, LIGHT_TEXT
-from book import load_book_text, split_chapters
+from formats import BookLoadError, load_book_chapters
 from config import save_config
 from wallpaper import (
     client_origin, clamp_rect_on_monitors, pin_to, rect_intersects,
@@ -487,9 +487,9 @@ class MainWindow(QMainWindow):
                 return False
             self.lib.save()
         try:
-            chapters = split_chapters(load_book_text(path))
-        except OSError as e:
-            QMessageBox.warning(self, "读取失败", f"{path}\n{e}")
+            chapters = load_book_chapters(path)
+        except (OSError, BookLoadError) as e:
+            QMessageBox.warning(self, "读取失败", str(e))
             return False
         self.lib.touch(path)
         self.lib.save()

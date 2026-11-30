@@ -5,7 +5,7 @@ Windows 桌面透明小说阅读器。单窗口两状态：普通书架窗口 �
 
 **特性**
 
-- 书架管理：批量导入 TXT、按书名/作者/文件名搜索、阅读进度自动记忆
+- 书架管理：批量导入、按书名/作者/文件名搜索、阅读进度自动记忆
 - 双击正文即刻"印"在桌面上：文字颜色每 1.5s 随桌面背景明暗自适应
 - 章节自动切分（第X章/节/回/卷…、序章/楔子/番外…）、字号字体行距可调
 - 编码确定性探测（BOM → UTF-8-SIG → UTF-8 → GB18030 → UTF-16），乱码书也能读
@@ -19,6 +19,18 @@ python main.py
 ```
 
 依赖：Python 3.10+、PySide6 6.x、keyboard（全局热键）。
+
+## 支持格式
+
+| 格式 | 说明 |
+|---|---|
+| TXT | 编码确定性探测：BOM → UTF-8-SIG → UTF-8 → GB18030 → UTF-16，乱码书也能读 |
+| EPUB | 标准库解析（zipfile + OPF spine），每个 spine 文档一章 |
+| DOCX | 标准库解析（word/document.xml 逐段提取） |
+| PDF | 需安装 PyMuPDF：`pip install pymupdf`（可选依赖） |
+| MOBI | 标准库自研解析（PDB + MOBI6 + PalmDOC LZ77）；HUFF/CDIC 压缩暂不支持 |
+
+章节自动切分（第X章/节/回/卷…、序章/楔子/番外…、Chapter N）适用于全部格式。
 
 ## 用法
 
@@ -49,7 +61,6 @@ python main.py
 
 `%LOCALAPPDATA%\DeskReader\`：`books.json`（书架+阅读进度）、`config.json`
 （几何/外观/热键）。环境变量 `DESKREADER_DATA_DIR` 可覆盖（测试隔离用）。
-仅支持 TXT（编码确定性探测：BOM → utf-8-sig → utf-8 → gb18030 → utf-16）。
 
 ## 测试
 
