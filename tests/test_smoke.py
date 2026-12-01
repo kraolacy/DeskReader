@@ -8,10 +8,18 @@ import json
 import os
 import sys
 
+import ctypes
+import json
+import os
+import sys
+from ctypes import wintypes
+
 import pytest
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32",
                                 reason="仅 Windows 实机验证")
+
+user32 = ctypes.windll.user32
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
@@ -161,6 +169,25 @@ def test_double_click_transparent_pinned(env):
     assert abs(after[0] - before[0]) <= 2 and abs(after[1] - before[1]) <= 2
 
 
+def _screen_band_lum(win, y0, y1):
+    """客户区 y0..y1 屏幕带平均亮度（窗口自身区域，与桌面内容无关）。"""
+    from PySide6.QtGui import QGuiApplication
+    hwnd = int(win.winId())
+    rect = wintypes.RECT()
+    user32.GetWindowRect(wintypes.HWND(hwnd), ctypes.byref(rect))
+    cx, cy = client_origin(hwnd)
+    screen = QGuiApplication.primaryScreen()
+    pm = screen.grabWindow(0, cx, cy + y0, max(1, rect.right - cx), y1 - y0)
+    img = pm.toImage()
+    s = n = 0
+    for y in range(0, img.height(), 2):
+        for x in range(0, img.width(), 4):
+            c = img.pixelColor(x, y)
+            s += (c.red() * 299 + c.green() * 587 + c.blue() * 114) // 1000
+            n += 1
+    return s // max(n, 1)
+
+
 def test_double_click_back_to_framed(env):
     win, p = _make_window(env)
     win.open_book(str(p))
@@ -175,6 +202,8 @@ def test_double_click_back_to_framed(env):
     assert _is_framed(win)
     assert not is_layered(int(win.winId()))  # 返回普通态：LAYERED 应随重建清除
     assert win.reader.toolbar.isVisible()
+    # 12-01 黑条回归：透明往返后工具栏屏幕亮度必须正常（修复前纯黑 ~13）
+    assert _screen_band_lum(win, 0, 24) > 100, "透明往返后工具栏成黑条"
     # 几何恢复为进入前的普通态（±2px 容差）
     g = win.geometry()
     assert abs(g.x() - geo_before.x()) <= 2

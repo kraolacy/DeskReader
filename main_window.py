@@ -322,11 +322,16 @@ class MainWindow(QMainWindow):
             self.setStyleSheet(
                 "QMainWindow, QStackedWidget, QWidget#readerRoot {"
                 " background: transparent; }"
+                "QToolBar { background: transparent; border: none; }"
                 "QTextBrowser { background: transparent; border: none;"
                 f" color: {color.name()}; }}")
         else:
             self.reader.toolbar.show()
-            self.setStyleSheet("")
+            # QToolBar 显式 QSS 背景：透明往返 destroy 重建窗口后，原生样式
+            # 的主题面板绘制失效，工具栏画成 RGB(0,0,0) 透明底=屏幕黑条
+            # （grab() 会垫调色板色所以离屏测试发现不了，必须屏幕级验证）
+            self.setStyleSheet(
+                "QToolBar { background: palette(window); border: none; }")
             self.reader.text.setStyleSheet(
                 "QTextBrowser { background: #ffffff;"
                 f" color: {ap.get('text_color', '#1c1c1c')}; }}")
